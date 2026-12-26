@@ -1,11 +1,19 @@
 #!/bin/bash
-# Lance le jeu sur un telephone virtuel, appuie sur Demarrer puis sur GAZ, et prend des photos.
-mkdir -p essai; P=com.pauldjeuda.benskinrush
+# Lance le jeu sur un telephone virtuel, demarre une course, tient GAZ, et ecrit de petites photos dans le journal.
+P=com.pauldjeuda.benskinrush; mkdir -p essai
+photo() { adb exec-out screencap -p > essai/$1.png; convert essai/$1.png -resize 300x -quality 60 essai/$1.jpg; echo "PHOTO $1 $(base64 -w0 essai/$1.jpg)"; }
+which convert >/dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null)
 adb install -r benskin-rush.apk || exit 1
-adb logcat -c; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
-sleep 75; adb exec-out screencap -p > essai/1-menu.png
+adb shell settings put global window_animation_scale 0; sleep 45
+adb shell input keyevent 82; adb logcat -c
+for essai in 1 2 3; do
+  adb shell am start -W -n $P/com.godot.game.GodotAppLauncher; sleep 100
+  adb shell pidof $P && break; echo "ferme, essai $essai"
+done
+photo menu
 S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); L=${S%x*}; H=${S#*x}
-adb shell input tap $((L/2)) $((H*86/100)); sleep 10; adb exec-out screencap -p > essai/2-depart.png
-adb shell input swipe $((L*84/100)) $((H*74/100)) $((L*84/100)) $((H*74/100)) 9000; adb exec-out screencap -p > essai/3-conduite.png
-adb logcat -d > essai/journal.txt; grep -iE "godot|FATAL|AndroidRuntime" essai/journal.txt | tail -60
-adb shell pidof $P && echo "JEU VIVANT"
+adb shell input tap $((L/2)) $((H*85/100)); sleep 25; photo depart
+adb shell input swipe $((L*84/100)) $((H*73/100)) $((L*84/100)) $((H*73/100)) 25000; photo conduite
+adb logcat -d > essai/journal.txt
+grep -E "godot *:|AndroidRuntime|FATAL|Fatal signal" essai/journal.txt | cut -c1-260 | head -80
+adb shell pidof $P > /dev/null && echo "JEU VIVANT" || { echo "JEU FERME"; exit 1; }
