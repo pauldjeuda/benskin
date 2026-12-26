@@ -1,0 +1,2 @@
+Ne relancez pas tex.py sans sauvegarder jeu/ : terre.jpg et asphalte.png ont ete retouches a la main apres coup
+(relief scanne melange, contraste adouci). Leur version finale est celle du dossier jeu/.

@@ -1,0 +1,5 @@
+.godot/
+/sortie/
+__pycache__/
+*.apk
+*.ipa
