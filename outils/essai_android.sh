@@ -4,6 +4,7 @@ P=com.pauldjeuda.benskinrush; mkdir -p essai
 photo() { adb exec-out screencap -p > essai/$1.png; convert essai/$1.png -resize 300x -quality 60 essai/$1.jpg; echo "PHOTO $1 $(base64 -w0 essai/$1.jpg)"; }
 which convert >/dev/null || (sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null)
 adb install -r benskin-rush.apk || exit 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global window_animation_scale 0; sleep 45
 adb shell input keyevent 82; adb logcat -c
 for essai in 1 2 3; do
